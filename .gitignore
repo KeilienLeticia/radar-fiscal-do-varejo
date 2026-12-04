@@ -1,0 +1,11 @@
+﻿# Arquivo binário do Power BI (o projeto está no formato .pbip)
+*.pbix
+
+# Dados grandes / brutos
+fVendas_simulado.csv
+olist_products_dataset.csv/
+76227853000122/
+
+# Cache e configurações locais do Power BI
+**/.pbi/cache.abf
+**/.pbi/localSettings.json

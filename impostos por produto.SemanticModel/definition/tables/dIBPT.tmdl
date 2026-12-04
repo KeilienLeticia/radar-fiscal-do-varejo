@@ -1,0 +1,174 @@
+table dIBPT
+	lineageTag: 0624b6b0-b694-4480-8d52-36a2064bf162
+
+	column codigo
+		dataType: string
+		lineageTag: fefbe9f5-5925-4764-8f62-0cacb95ec6df
+		summarizeBy: none
+		sourceColumn: codigo
+
+		annotation SummarizationSetBy = Automatic
+
+	column ex
+		dataType: string
+		lineageTag: 342d1fcf-3559-41eb-946f-e5790a3a84d4
+		summarizeBy: none
+		sourceColumn: ex
+
+		annotation SummarizationSetBy = Automatic
+
+	column descricao
+		dataType: string
+		lineageTag: 6f25ba80-743c-46b5-a548-8a03e7e44948
+		summarizeBy: none
+		sourceColumn: descricao
+
+		annotation SummarizationSetBy = Automatic
+
+	column nacionalfederal
+		dataType: double
+		lineageTag: 70900f31-7e2c-4774-898a-7a88b09bf399
+		summarizeBy: sum
+		sourceColumn: nacionalfederal
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column importadosfederal
+		dataType: double
+		lineageTag: 2317b762-847f-402c-b899-c872645d6c06
+		summarizeBy: sum
+		sourceColumn: importadosfederal
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column estadual
+		dataType: double
+		lineageTag: b987d1f7-f103-48ff-968b-3dff95551e16
+		summarizeBy: sum
+		sourceColumn: estadual
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column municipal
+		dataType: double
+		lineageTag: a69dc6d7-057f-4de0-b063-ff873fc0149b
+		summarizeBy: sum
+		sourceColumn: municipal
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column vigenciainicio
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 95010c16-db7d-4b7d-bf69-09dc4d58efbd
+		summarizeBy: none
+		sourceColumn: vigenciainicio
+
+		variation Variação
+			isDefault
+			relationship: eeefdd9d-684e-4355-8333-7d8ad12d86be
+			defaultHierarchy: LocalDateTable_12abd0ab-59a7-4be0-b31a-067814b5553c.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column vigenciafim
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 285b0058-972c-4ad4-9603-317f0c9b824d
+		summarizeBy: none
+		sourceColumn: vigenciafim
+
+		variation Variação
+			isDefault
+			relationship: 7b6b18ec-f9ef-440e-886d-00e686bc2bf2
+			defaultHierarchy: LocalDateTable_3617a4ad-5441-4798-83c4-0010fc567de8.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column versao
+		dataType: string
+		lineageTag: bed5b2b5-0097-4b71-a57c-e1459ed5044c
+		summarizeBy: none
+		sourceColumn: versao
+
+		annotation SummarizationSetBy = Automatic
+
+	column fonte
+		dataType: string
+		lineageTag: 4417f0ff-5476-4cfe-82cb-123b90fcc824
+		summarizeBy: none
+		sourceColumn: fonte
+
+		annotation SummarizationSetBy = Automatic
+
+	column ChaveNCM
+		dataType: string
+		lineageTag: b1b64e49-4d2a-4edd-ac14-fdd04bd83fd8
+		summarizeBy: none
+		sourceColumn: ChaveNCM
+
+		annotation SummarizationSetBy = Automatic
+
+	column carga_total
+		dataType: double
+		lineageTag: d96c0ffd-de0e-4999-a260-bad99c167ab7
+		summarizeBy: sum
+		sourceColumn: carga_total
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition dIBPT = m
+		mode: import
+		queryGroup: Dimensão
+		source =
+				let
+				    // Ajuste o caminho. No SharePoint/OneDrive use SharePoint.Files em vez de File.Contents
+				    Caminho = "C:\Users\keilien.leticia\Desktop\Powerbi-Hashtag\Conectar API pública de impostos\76227853000122\TabelaIBPTaxMT26.2.D.csv",
+				    Fonte = Csv.Document(File.Contents(Caminho),
+				        [Delimiter = ";", Encoding = 1252, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Minusculas = Table.TransformColumnNames(Cabecalho, Text.Lower),
+				    SoProdutos = Table.SelectRows(Minusculas, each [tipo] = "0"),
+				    Colunas = Table.SelectColumns(SoProdutos,
+				        {"codigo", "ex", "descricao", "nacionalfederal", "importadosfederal",
+				         "estadual", "municipal", "vigenciainicio", "vigenciafim", "versao", "fonte"}),
+				    // Percentuais vêm com ponto decimal: converter com cultura en-US
+				    Numeros = Table.TransformColumnTypes(Colunas,
+				        {{"nacionalfederal", type number}, {"importadosfederal", type number},
+				         {"estadual", type number}, {"municipal", type number}}, "en-US"),
+				    // Datas vêm como dd/mm/aaaa: converter com cultura pt-BR
+				    Datas = Table.TransformColumnTypes(Numeros,
+				        {{"vigenciainicio", type date}, {"vigenciafim", type date}}, "pt-BR"),
+				    ParaFracao = Table.TransformColumns(Datas,
+				        {{"nacionalfederal", each _ / 100, Percentage.Type},
+				         {"importadosfederal", each _ / 100, Percentage.Type},
+				         {"estadual", each _ / 100, Percentage.Type},
+				         {"municipal", each _ / 100, Percentage.Type}}),
+				    ExLimpo = Table.TransformColumns(ParaFracao,
+				        {{"ex", each if _ = null or _ = "" then "0" else _, type text}}),
+				    Chave = Table.AddColumn(ExLimpo, "ChaveNCM",
+				        each Text.PadStart(Text.Select([codigo], {"0".."9"}), 8, "0") & "|" & [ex], type text),
+				    CargaTotal = Table.AddColumn(Chave, "carga_total",
+				        each [nacionalfederal] + [estadual] + [municipal], Percentage.Type),
+				    SemDuplicadas = Table.Distinct(CargaTotal, {"ChaveNCM"})
+				in
+				    SemDuplicadas
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

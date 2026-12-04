@@ -1,0 +1,30 @@
+-- Radar Fiscal do Varejo — medidas principais
+
+Faturamento = SUM ( FVendas[valor_total] )
+
+Imposto R$ =
+SUMX (
+    FVendas,
+    FVendas[valor_total]
+        * ( RELATED ( dIBPT_API[Nacional] ) + RELATED ( dIBPT_API[Estadual] ) ) / 100
+)
+
+Imposto Federal R$ =
+SUMX ( FVendas, FVendas[valor_total] * RELATED ( dIBPT_API[Nacional] ) / 100 )
+
+Imposto Estadual R$ =
+SUMX ( FVendas, FVendas[valor_total] * RELATED ( dIBPT_API[Estadual] ) / 100 )
+
+Carga Real % = DIVIDE ( [Imposto R$], [Faturamento] )
+
+Qtd Vendas = DISTINCTCOUNT ( FVendas[venda_id] )
+
+Ticket Médio = DIVIDE ( [Faturamento], [Qtd Vendas] )
+
+Itens Vendidos = SUM ( FVendas[quantidade] )
+
+Faturamento Top 10 =
+VAR _rank =
+    RANKX ( ALLSELECTED ( dProduto[product_category_name] ), [Faturamento], , DESC )
+RETURN
+    IF ( _rank <= 10, [Faturamento] )

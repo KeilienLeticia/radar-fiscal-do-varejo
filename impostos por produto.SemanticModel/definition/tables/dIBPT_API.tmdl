@@ -1,0 +1,112 @@
+table dIBPT_API
+	lineageTag: ecb29b34-7205-4862-8bed-6759e5ac7c48
+
+	column NCM
+		dataType: string
+		lineageTag: 7c5efa4b-0889-405c-8b44-f7a0e3a9652a
+		summarizeBy: none
+		sourceColumn: NCM
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		dataType: string
+		lineageTag: 8ad93c0a-6d98-4498-9376-7d238700fca5
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column Descricao
+		dataType: string
+		lineageTag: 2b4322d7-ee78-4c5b-a184-f5a0506c8812
+		summarizeBy: none
+		sourceColumn: Descricao
+
+		annotation SummarizationSetBy = Automatic
+
+	column Nacional
+		dataType: double
+		lineageTag: 6d8dfd25-6f49-4bfd-a0db-8c5b9c6b74d3
+		summarizeBy: none
+		sourceColumn: Nacional
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Estadual
+		dataType: double
+		lineageTag: 9257cc47-16d7-4d3f-b33e-06ea69a4f29e
+		summarizeBy: none
+		sourceColumn: Estadual
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Municipal
+		dataType: double
+		lineageTag: 6fb0ed90-1075-4c65-a350-633c03c816d0
+		summarizeBy: none
+		sourceColumn: Municipal
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Importado
+		dataType: double
+		lineageTag: 25eaed11-f96f-4a75-aec2-126ea1fe07dd
+		summarizeBy: none
+		sourceColumn: Importado
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column VigenciaFim
+		dataType: string
+		lineageTag: fa52e6d6-3d80-4be3-8b73-c0306c17d67d
+		summarizeBy: none
+		sourceColumn: VigenciaFim
+
+		annotation SummarizationSetBy = Automatic
+
+	column Versao
+		dataType: string
+		lineageTag: e9db548b-d895-4c9b-98e8-195794915255
+		summarizeBy: none
+		sourceColumn: Versao
+
+		annotation SummarizationSetBy = Automatic
+
+	column ChaveNCM
+		dataType: string
+		lineageTag: 8e5f58a2-b238-45f6-af97-cc96111238e2
+		summarizeBy: none
+		sourceColumn: ChaveNCM
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dIBPT_API = m
+		mode: import
+		queryGroup: Dimensão
+		source =
+				let
+				    Lista = List.Distinct(List.RemoveNulls(dProduto[NCM])),
+				    NCMs = Table.FromList(Lista, Splitter.SplitByNothing(), {"NCM"}),
+				    ComResposta = Table.AddColumn(NCMs, "r",
+				        each Function.InvokeAfter(() => fnIBPT([NCM]), #duration(0, 0, 0, 0.3))),
+				    Expandir = Table.ExpandRecordColumn(ComResposta, "r",
+				        {"Status", "Descricao", "Nacional", "Estadual", "Municipal", "Importado", "VigenciaFim", "Versao"}),
+				    Tipos = Table.TransformColumnTypes(Expandir,
+				        {{"Nacional", type number}, {"Estadual", type number}, {"Municipal", type number}, {"Importado", type number}}, "en-US"),
+				    Chave = Table.AddColumn(Tipos, "ChaveNCM", each [NCM] & "|0", type text)
+				in
+				    Chave
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

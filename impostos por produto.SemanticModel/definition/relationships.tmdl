@@ -1,0 +1,41 @@
+relationship eeefdd9d-684e-4355-8333-7d8ad12d86be
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dIBPT.vigenciainicio
+	toColumn: LocalDateTable_12abd0ab-59a7-4be0-b31a-067814b5553c.Date
+
+relationship 7b6b18ec-f9ef-440e-886d-00e686bc2bf2
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dIBPT.vigenciafim
+	toColumn: LocalDateTable_3617a4ad-5441-4798-83c4-0010fc567de8.Date
+
+relationship 93cd6b1b-d284-bce5-f60e-c52f936caac6
+	fromColumn: FVendas.product_id
+	toColumn: dProduto.product_id
+
+relationship 20e85c0d-171d-a3ca-d7d2-2b06ad8d7ee3
+	fromColumn: dProduto.ChaveNCM
+	toColumn: dIBPT_API.ChaveNCM
+
+relationship 90bfc8f9-1a5e-1cc4-b675-e4cd274fcd11
+	fromColumn: dProduto.ChaveNCM
+	toColumn: dIBPT.ChaveNCM
+
+relationship 7669a920-3dff-467f-a76b-431d6132847d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'dCalendario python'.Data
+	toColumn: LocalDateTable_79be2b70-4616-449c-b8fc-043c421ed902.Date
+
+relationship a8e5ec94-49be-4bfb-a30a-9bec3a9d85a8
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'dCalendario python'.Mês/Ano
+	toColumn: LocalDateTable_89388583-cba9-48cb-a61b-52e425f45c56.Date
+
+relationship d572ea43-7a29-4a8c-a995-b6618e41801d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'dCalendario python'.'Início Mês'
+	toColumn: LocalDateTable_020b2d83-cef6-4fbc-8e03-c32948bc75df.Date
+
+relationship 82b4ccde-c4cf-d5a5-e428-29a645aaec6e
+	fromColumn: FVendas.data_venda
+	toColumn: 'dCalendario python'.Data
+

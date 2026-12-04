@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "impostos por produto"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "2429bfa1-2e34-48de-83b4-2603a8e9a5f4"
+  }
+}

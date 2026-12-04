@@ -1,0 +1,113 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 275.38305001469371,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 734.38305001469371,
+            "y": 2
+          },
+          "nodeIndex": "dIBPT",
+          "nodeLineageTag": "0624b6b0-b694-4480-8d52-36a2064bf162",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 0
+          },
+          "nodeIndex": "dIBPT_API",
+          "nodeLineageTag": "ecb29b34-7205-4862-8bed-6759e5ac7c48",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 356.20156119318528,
+            "y": 1
+          },
+          "nodeIndex": "dProduto",
+          "nodeLineageTag": "5db77689-da2d-416f-a3f3-ff53e0d317e5",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 324.38305001469371,
+            "y": 408
+          },
+          "nodeIndex": "FVendas",
+          "nodeLineageTag": "3427c15c-20b0-4e9b-bb0a-957d4a256b04",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 1087.3830500146937,
+            "y": 0
+          },
+          "nodeIndex": "dCalendario python",
+          "nodeLineageTag": "293b3ff8-33df-4e53-b262-232ced9860a3",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 1507.3830500146937,
+            "y": 55
+          },
+          "nodeIndex": "Medidas (2)",
+          "nodeLineageTag": "d6b15898-82f8-4003-8057-b063cdb39d89",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1604.3830500146937,
+            "y": 298
+          },
+          "nodeIndex": "Medida de Fatos",
+          "nodeLineageTag": "39de58b3-85d6-4b7b-9dea-dc17f371a797",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Todas as tabelas",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Todas as tabelas",
+  "defaultDiagram": "Todas as tabelas"
+}

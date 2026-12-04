@@ -1,0 +1,107 @@
+table 'Medida de Fatos'
+	lineageTag: 39de58b3-85d6-4b7b-9dea-dc17f371a797
+
+	measure Faturamento = ```
+			sum(FVendas[valor_total]) 
+			```
+		formatString: "R$" #,##0
+		lineageTag: 96efc9d6-577a-4fdd-84a5-401af0a3c1bd
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Imposto R$' = SUMX ( fVendas, FVendas[valor_total] * ( RELATED ( dIBPT_API[Nacional] ) + RELATED ( dIBPT_API[Estadual] ) ) / 100 )
+		formatString: "R$" #,##0
+		lineageTag: f0d3f367-e955-45c0-bded-e1d26ffdb42e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Carga Real %' = DIVIDE([Imposto R$] , [Faturamento])
+		formatString: 0.0%
+		lineageTag: 83a7efaf-64f2-4c7d-93a6-c5ac915df630
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Ticket Médio' = DIVIDE ( [Faturamento], DISTINCTCOUNT ( FVendas[venda_id] ) )
+		formatString: "R$" #,##0.00
+		displayFolder: KPIs
+		lineageTag: e2c06b19-bfb6-4173-b133-6cda592c9f7f
+
+	/// Cartões em HTML/CSS para o visual HTML Content (sem JavaScript).
+	measure 'Card HTML KPIs' =
+			VAR _Fat = [Faturamento]
+			VAR _Imp = [Imposto R$]
+			VAR _Fed = [Imposto Federal R$]
+			VAR _Est = [Imposto Estadual R$]
+			VAR _Carga = [Carga Real %]
+			VAR _Ticket = [Ticket Médio]
+			VAR _Vendas = [Qtd Vendas]
+			VAR _Itens = [Itens Vendidos]
+			VAR _PctFed = FORMAT ( DIVIDE ( _Fed, _Imp ) * 100, "0" )
+			VAR _PctCarga = FORMAT ( MIN ( _Carga, 1 ) * 100, "0" )
+			VAR _Box = "flex:1;min-width:140px;background:#FFFFFF;border-radius:10px;padding:12px 14px;box-shadow:0 1px 6px rgba(0,0,0,.10);border-top:4px solid "
+			VAR _Tit = "<div style='color:#605E5C;font-size:12px;font-weight:600'>"
+			VAR _Val = "<div style='color:#0B2545;font-size:26px;font-weight:800;margin:2px 0 6px'>"
+			VAR _Sub = "<div style='color:#8A8886;font-size:11px;margin-top:4px'>"
+			VAR _Bar = "<div style='height:6px;background:#EDEBE9;border-radius:3px;overflow:hidden;display:flex'>"
+			RETURN
+			"<div style='display:flex;gap:12px;font-family:Segoe UI,Arial,sans-serif;padding:2px'>"
+			& "<div style='" & _Box & "#0F6CBD'>" & _Tit & "Faturamento</div>" & _Val & FORMAT ( _Fat, "R$ #,##0" ) & "</div>" & _Bar & "<div style='width:100%;background:#0F6CBD'></div></div>" & _Sub & FORMAT ( _Vendas, "#,##0" ) & " vendas no período</div></div>"
+			& "<div style='" & _Box & "#00B294'>" & _Tit & "Ticket médio</div>" & _Val & FORMAT ( _Ticket, "R$ #,##0.00" ) & "</div>" & _Bar & "<div style='width:100%;background:#00B294'></div></div>" & _Sub & "por cupom</div></div>"
+			& "<div style='" & _Box & "#FFB900'>" & _Tit & "Itens vendidos</div>" & _Val & FORMAT ( _Itens, "#,##0" ) & "</div>" & _Bar & "<div style='width:100%;background:#FFB900'></div></div>" & _Sub & FORMAT ( DIVIDE ( _Itens, _Vendas ), "0.0" ) & " itens por venda</div></div>"
+			& "<div style='" & _Box & "#D83B01'>" & _Tit & "Imposto (IBPT)</div>" & _Val & FORMAT ( _Imp, "R$ #,##0" ) & "</div>" & _Bar & "<div style='width:" & _PctFed & "%;background:#0B2545'></div><div style='flex:1;background:#D83B01'></div></div>" & _Sub & _PctFed & "% federal • resto estadual</div></div>"
+			& "<div style='" & _Box & IF ( _Carga > 0.30, "#C50F1F", "#8764B8" ) & "'>" & _Tit & "Carga tributária</div>" & _Val & FORMAT ( _Carga, "0.0%" ) & "</div>" & _Bar & "<div style='width:" & _PctCarga & "%;background:" & IF ( _Carga > 0.30, "#C50F1F", "#8764B8" ) & "'></div></div>" & _Sub & IF ( _Carga > 0.30, "acima de 30% • atenção", "sobre o faturamento" ) & "</div></div>"
+			& "</div>"
+		displayFolder: Cartões HTML
+		lineageTag: aec1a6b9-0459-4007-a330-e3607014e533
+
+	measure 'Itens Vendidos' = SUM ( FVendas[quantidade] )
+		formatString: #,##0
+		displayFolder: KPIs
+		lineageTag: 0fa25caa-804d-48ca-9da6-9c64e82c72b3
+
+	measure 'Qtd Vendas' = DISTINCTCOUNT ( FVendas[venda_id] )
+		formatString: #,##0
+		displayFolder: KPIs
+		lineageTag: 0fea501f-811e-435f-9dd6-3a8dd570b1fe
+
+	measure 'Imposto Federal R$' = SUMX ( FVendas, FVendas[valor_total] * RELATED ( dIBPT_API[Nacional] ) / 100 )
+		formatString: "R$" #,##0
+		displayFolder: KPIs
+		lineageTag: 2497bde4-ad8f-4313-bb73-ff83eaf2188d
+
+	measure 'Imposto Estadual R$' = SUMX ( FVendas, FVendas[valor_total] * RELATED ( dIBPT_API[Estadual] ) / 100 )
+		formatString: "R$" #,##0
+		displayFolder: KPIs
+		lineageTag: 908fcfe9-b7be-4120-a8f5-b09cab478b97
+
+	measure 'Faturamento Top 10' =
+			VAR _r = RANKX ( ALLSELECTED ( dProduto[product_category_name] ), [Faturamento],, DESC )
+			RETURN IF ( _r <= 10, [Faturamento] )
+		formatString: "R$" #,##0
+		displayFolder: KPIs
+		lineageTag: 1e535e4b-5757-4d5e-889e-1231b8be7aaf
+
+	measure 'Header HTML' =
+			VAR _Ini = FORMAT ( MIN ( FVendas[data_venda] ), "dd/mm/yyyy" )
+			VAR _Fim = FORMAT ( MAX ( FVendas[data_venda] ), "dd/mm/yyyy" )
+			RETURN
+			"<div style='display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#0B2545 0%,#13315C 60%,#0F6CBD 100%);color:#fff;border-radius:12px;padding:16px 26px;font-family:Segoe UI,Arial,sans-serif;overflow:hidden'>"
+			& "<div><div style='font-size:34px;font-weight:800;letter-spacing:1.5px;line-height:1.1'>RADAR FISCAL DO VAREJO</div>"
+			& "<div style='font-size:15px;opacity:.85;margin-top:4px'>Vendas &amp; impostos por produto (NCM) • Lei 12.741 / IBPT • Mato Grosso</div></div>"
+			& "<div style='text-align:right'><div style='font-size:12px;opacity:.75;text-transform:uppercase'>Período analisado</div>"
+			& "<div style='font-size:18px;font-weight:700'>" & _Ini & " a " & _Fim & "</div></div></div>"
+		displayFolder: Cartões HTML
+		lineageTag: 8f723f35-e38a-4873-94a0-63216dcbf0fd
+
+	partition 'Medida de Fatos' = m
+		mode: import
+		source =
+				let
+				    Fonte = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Coluna 1" = _t]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(Fonte,{{"Coluna 1", type text}}),
+				    #"Colunas Removidas" = Table.RemoveColumns(#"Tipo Alterado",{"Coluna 1"})
+				in
+				    #"Colunas Removidas"
+
+	annotation PBI_ResultType = Table
+

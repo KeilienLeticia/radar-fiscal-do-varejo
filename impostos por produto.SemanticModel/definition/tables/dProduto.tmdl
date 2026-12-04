@@ -1,0 +1,64 @@
+table dProduto
+	lineageTag: 5db77689-da2d-416f-a3f3-ff53e0d317e5
+
+	column product_id
+		dataType: string
+		lineageTag: d70e0719-7d82-41c3-b52c-cda3d6f527f5
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_category_name
+		dataType: string
+		lineageTag: 059365b5-fcc6-467e-aedc-512b6729116d
+		summarizeBy: none
+		sourceColumn: product_category_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_weight_g
+		dataType: string
+		lineageTag: 284afe48-0876-479c-97ba-9460bc645ce6
+		summarizeBy: none
+		sourceColumn: product_weight_g
+
+		annotation SummarizationSetBy = Automatic
+
+	column NCM
+		dataType: string
+		lineageTag: c4d025d2-db8e-4165-a91a-54c722f3a778
+		summarizeBy: none
+		sourceColumn: NCM
+
+		annotation SummarizationSetBy = Automatic
+
+	column ChaveNCM
+		dataType: string
+		lineageTag: 3eb8a28d-6c02-4849-ad17-cfd8a50428d2
+		summarizeBy: none
+		sourceColumn: ChaveNCM
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dProduto = m
+		mode: import
+		queryGroup: Dimensão
+		source =
+				let
+				    Caminho = "C:\Users\keilien.leticia\Desktop\Powerbi-Hashtag\Conectar API pública de impostos\olist_products_dataset.csv\olist_products_dataset.csv",
+				    Fonte = Csv.Document(File.Contents(Caminho), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Colunas = Table.SelectColumns(Cabecalho, {"product_id", "product_category_name", "product_weight_g"}),
+				    SemVazio = Table.TransformColumns(Colunas,
+				        {{"product_category_name", each if _ = null or _ = "" then "SEM_CATEGORIA" else _, type text}}),
+				    Mesclar = Table.NestedJoin(SemVazio, {"product_category_name"}, dDeParaNCM, {"categoria"}, "DePara", JoinKind.LeftOuter),
+				    Expandir = Table.ExpandTableColumn(Mesclar, "DePara", {"ncm"}, {"NCM"}),
+				    Chave = Table.AddColumn(Expandir, "ChaveNCM", each [NCM] & "|0", type text)
+				in
+				    Chave
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

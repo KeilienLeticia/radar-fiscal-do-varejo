@@ -1,0 +1,40 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	valueFilterBehavior: independent
+	dataAccessOptions
+		fastCombine
+		legacyRedirects
+		returnErrorValuesAsNull
+
+queryGroup Dimensão
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup Fato
+
+	annotation PBI_QueryGroupOrder = 1
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling"]
+
+annotation PBI_QueryOrder = ["dDeParaNCM","TokenIBPT","CnpjLoja","fnIBPT","Função Invocada","dIBPT","dIBPT_API","dProduto","FVendas","dCalendario","dCalendario python","Dataincial","Datafinal","Medidas","Medidas (2)","Medida de Fatos"]
+
+ref table dIBPT
+ref table DateTableTemplate_d10fcea4-8061-4331-a7c1-2cbfeaf7f045
+ref table LocalDateTable_12abd0ab-59a7-4be0-b31a-067814b5553c
+ref table LocalDateTable_3617a4ad-5441-4798-83c4-0010fc567de8
+ref table dIBPT_API
+ref table dProduto
+ref table FVendas
+ref table 'dCalendario python'
+ref table LocalDateTable_79be2b70-4616-449c-b8fc-043c421ed902
+ref table LocalDateTable_89388583-cba9-48cb-a61b-52e425f45c56
+ref table LocalDateTable_020b2d83-cef6-4fbc-8e03-c32948bc75df
+ref table 'Medidas (2)'
+ref table 'Medida de Fatos'
+
+ref cultureInfo pt-BR
+

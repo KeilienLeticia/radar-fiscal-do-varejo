@@ -1,0 +1,77 @@
+table FVendas
+	lineageTag: 3427c15c-20b0-4e9b-bb0a-957d4a256b04
+
+	column product_id
+		dataType: string
+		lineageTag: 5f540fa0-a82b-485e-ae7b-5fd244eecc10
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column venda_id
+		dataType: string
+		lineageTag: 43733981-3eae-4500-94ce-b1d885ec08f3
+		summarizeBy: none
+		sourceColumn: venda_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_venda
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: e88806a0-b414-4477-aaf4-f6834cf85279
+		summarizeBy: none
+		sourceColumn: data_venda
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column quantidade
+		dataType: int64
+		formatString: 0
+		lineageTag: 7cc653a8-30bb-477a-8021-3109ede2b7cf
+		summarizeBy: sum
+		sourceColumn: quantidade
+
+		annotation SummarizationSetBy = Automatic
+
+	column preco_unitario
+		dataType: double
+		lineageTag: 897ba8dc-66e6-4ae2-a6b6-76cfb9a73ddf
+		summarizeBy: sum
+		sourceColumn: preco_unitario
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column valor_total
+		dataType: double
+		lineageTag: b49a0587-3359-4bf7-8742-2d1e4f3f93bd
+		summarizeBy: sum
+		sourceColumn: valor_total
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition FVendas = m
+		mode: import
+		queryGroup: Fato
+		source =
+				let
+				    Caminho = "C:\Users\keilien.leticia\Desktop\Powerbi-Hashtag\Conectar API pública de impostos\fVendas_simulado.csv",
+				    Fonte = Csv.Document(File.Contents(Caminho), [Delimiter = ";", Encoding = 65001]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {
+				        {"venda_id", type text}, {"data_venda", type date}, {"product_id", type text},
+				        {"quantidade", Int64.Type}, {"preco_unitario", type number}, {"valor_total", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

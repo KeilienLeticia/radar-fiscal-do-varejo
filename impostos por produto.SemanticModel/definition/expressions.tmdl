@@ -1,0 +1,126 @@
+expression TokenIBPT = "SEU_TOKEN_AQUI" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 60b4bbc0-00b6-433b-b9b2-aa716b565c3c
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Text
+
+expression CnpjLoja = "76227853000122" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 5a63df3d-6337-4ce2-9b93-3e2126ee1fbb
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Text
+
+expression dDeParaNCM =
+		let
+		    Caminho = "C:\Users\keilien.leticia\Desktop\Powerbi-Hashtag\Conectar API pública de impostos\DePara_Categoria_NCM.csv",
+		    Fonte = Csv.Document(File.Contents(Caminho), [Delimiter = ";", Encoding = 65001]),
+		    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+		    Tipos = Table.TransformColumnTypes(Cabecalho, {{"categoria", type text}, {"ncm", type text}})
+		in
+		    Tipos
+	lineageTag: f97ba416-1fb4-49c8-bf37-1fa0c8f218af
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+
+expression fnIBPT =
+		(ncm as text, optional exTipi as text) as record =>
+		let
+		    ExValor = if exTipi = null or exTipi = "" then "0" else exTipi,
+		    Resposta = Web.Contents("https://apidoni.ibpt.org.br", [
+		        RelativePath = "api/v1/produtos",
+		        Query = [
+		            token = TokenIBPT,
+		            cnpj = CnpjLoja,
+		            codigo = ncm,
+		            uf = "MT",
+		            ex = ExValor,
+		            descricao = "PRODUTO",
+		            unidadeMedida = "UN",
+		            valor = "100.00",
+		            gtin = "SEM GTIN"
+		        ],
+		        ManualStatusHandling = {400, 401, 403, 404, 429, 500, 503},
+		        Timeout = #duration(0, 0, 0, 30)
+		    ]),
+		    Status = Value.Metadata(Resposta)[Response.Status],
+		    Resultado =
+		        if Status = 200 then Json.Document(Resposta) & [Status = 200]
+		        else [Status = Status]
+		in
+		    Resultado
+	lineageTag: 36549b8d-3790-4e03-ae3e-4d34cb5d256f
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Function
+
+expression 'Função Invocada' =
+		let
+		    Fonte = fnIBPT("22021000", null)
+		in
+		    Fonte
+	lineageTag: a4792fb4-5cd2-4b1a-855f-ac7a08ff6b2e
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Record
+
+expression dCalendario =
+		let
+		    DataInicial = Date.StartOfYear(List.Min(FVendas[data_venda])),
+		    DataFinal = Date.EndOfYear(List.Max(FVendas[data_venda])),
+		    QtdeDias = Duration.Days(DataFinal - DataInicial) + 1,
+		    ListaDatas = List.Dates(DataInicial, QtdeDias, #duration(1, 0, 0, 0)),
+		    TabelaCalendario = Table.FromList(ListaDatas, Splitter.SplitByNothing(), {"Data"}, null, ExtraValues.Error),
+		    #"Tipo Alterado" = Table.TransformColumnTypes(TabelaCalendario,{{"Data", type date}}),
+		    #"Dia Inserido" = Table.AddColumn(#"Tipo Alterado", "Dia", each Date.Day([Data]), Int64.Type),
+		    #"Nome do Mês Inserido" = Table.AddColumn(#"Dia Inserido", "Nome do Mês", each Date.MonthName([Data]), type text),
+		    #"Ano Inserido" = Table.AddColumn(#"Nome do Mês Inserido", "Ano", each Date.Year([Data]), Int64.Type)
+		in
+		    #"Ano Inserido"
+	lineageTag: 7efe11c5-786b-40c5-8240-952ce465c72a
+	queryGroup: Dimensão
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+
+expression Dataincial =
+		let
+		    DataInicial = Date.StartOfYear(List.Min(FVendas[data_venda]))
+		in
+		    DataInicial
+	lineageTag: 66017065-4166-4adb-9402-110395416726
+	queryGroup: Dimensão
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Date
+
+expression Datafinal =
+		let
+		    DataInicial = Date.StartOfYear(List.Max(#"FVendas"[data_venda]))
+		in
+		    DataInicial
+	lineageTag: 7ccb18f3-07af-4692-9480-a53307dea1f5
+	queryGroup: Dimensão
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Date
+
+expression Medidas =
+		let
+		    Fonte = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Coluna 1" = _t]),
+		    #"Tipo Alterado" = Table.TransformColumnTypes(Fonte,{{"Coluna 1", type text}}),
+		    #"Colunas Removidas" = Table.RemoveColumns(#"Tipo Alterado",{"Coluna 1"})
+		in
+		    #"Colunas Removidas"
+	lineageTag: c619cf53-9589-45f1-b4b2-04f36fad1894
+
+	annotation PBI_ResultType = Table
+

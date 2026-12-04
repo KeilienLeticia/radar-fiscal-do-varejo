@@ -1,0 +1,38 @@
+table 'Medidas (2)'
+	lineageTag: d6b15898-82f8-4003-8057-b063cdb39d89
+
+	measure 'Carga Federal %' = ```
+			AVERAGEX(dProduto , RELATED(dIBPT_API[Nacional]) ) / 100 
+			```
+		lineageTag: e6784ea2-8b20-49fd-ba65-95e554ac9a95
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Carga Estudual %' = AVERAGEX(dProduto , RELATED(dIBPT_API[Estadual])) / 100
+		lineageTag: a1b3fcc7-cdef-4de6-89d2-8c4b407b141d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Carga Total %' = ```
+			[Carga Estudual %] + [Carga Federal %] 
+			```
+		lineageTag: d8ce2d73-3c55-4013-b918-a1786dc0bd72
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Qtd Produtos' = COUNTROWS(dProduto)
+		formatString: 0
+		lineageTag: 22da8558-9787-4843-936c-3bafaec48435
+
+	partition 'Medidas (2)' = m
+		mode: import
+		source =
+				let
+				    Fonte = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Coluna 1" = _t]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(Fonte,{{"Coluna 1", type text}}),
+				    #"Colunas Removidas" = Table.RemoveColumns(#"Tipo Alterado",{"Coluna 1"})
+				in
+				    #"Colunas Removidas"
+
+	annotation PBI_ResultType = Table
+
